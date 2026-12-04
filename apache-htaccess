@@ -1,20 +1,15 @@
-# html5 pushstate (history) support:
-<ifModule mod_rewrite.c>
+# Used by `npm run build:apache`, which copies this file into dist/ as .htaccess.
+<IfModule mod_rewrite.c>
     RewriteEngine On
 
-    # the final correct redirect
-    RewriteEngine on
+    # Behind a proxy or load balancer that ends HTTPS: send http requests to https.
     RewriteCond %{HTTP:X-Forwarded-Proto} ^http$
     RewriteRule .* https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 
-
+    # Single-page application: a request that is not a file or a folder
+    # returns index.html, so the application can read the address itself.
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_URI} !index
     RewriteRule (.*) index.html [L,QSA]
-</ifModule>
-
-
-<IfModule mod_headers.c>
-   Header add Access-Control-Allow-Origin: *
 </IfModule>

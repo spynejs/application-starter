@@ -73,9 +73,10 @@ npx spyne-cli
 
 The build output in `dist/` is a static single-page application. All application
 routes must resolve to `index.html`, and requests for static assets must be
-served directly.
+served directly. See [HOSTING.md](HOSTING.md) for the routing a host needs.
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Bundled Inter fonts are licensed under the SIL
-Open Font License 1.1; see `src/static/fonts/inter/OFL.txt`.
+Source code: MIT — see [LICENSE](LICENSE). The bundled Inter fonts are excluded:
+they are licensed under the SIL Open Font License 1.1; see
+[NOTICE.md](NOTICE.md).
