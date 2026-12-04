@@ -1,7 +1,8 @@
-# Notice — fonts
+# Notice — fonts and the robot image
 
 The MIT license in [LICENSE](LICENSE) covers this project's source code. It does
-**not** cover the font files in `src/static/fonts/`.
+**not** cover the font files in `src/static/fonts/`, nor the robot image in
+`src/static/imgs/`.
 
 ## Inter
 
@@ -15,6 +16,20 @@ build with the fonts.
 
 The two files are Inter's variable fonts (upright and italic, weights 100 to
 900) converted from TrueType to WOFF2. Nothing else about them is changed.
+
+## The robot image
+
+`src/static/imgs/noun-robot.png` is
+[Robot](https://thenounproject.com/icon/robot-4390002/) by Kalinin Ilya from
+[Noun Project](https://thenounproject.com), used under the
+[Creative Commons Attribution 3.0 license](https://creativecommons.org/licenses/by/3.0/)
+(CC BY 3.0). It is the icon as published, saved as a 100-pixel PNG. It is
+included as a **placeholder** so the template renders with an image.
+
+If you keep it, keep this credit, and credit it wherever your own project
+lists its sources: "Robot by Kalinin Ilya from Noun Project (CC BY 3.0)". If
+you replace it, put your own image in `src/static/imgs/`, name it in
+`src/static/data/hello-world.json`, and remove this section.
 
 ## If you keep the fonts
 

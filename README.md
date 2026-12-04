@@ -77,6 +77,6 @@ served directly. See [HOSTING.md](HOSTING.md) for the routing a host needs.
 
 ## License
 
-Source code: MIT — see [LICENSE](LICENSE). The bundled Inter fonts are excluded:
-they are licensed under the SIL Open Font License 1.1; see
-[NOTICE.md](NOTICE.md).
+Source code: MIT — see [LICENSE](LICENSE). Two things are excluded: the bundled
+Inter fonts, under the SIL Open Font License 1.1, and the robot image, "Robot"
+by Kalinin Ilya from Noun Project, under CC BY 3.0. See [NOTICE.md](NOTICE.md).
