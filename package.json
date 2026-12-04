@@ -17,15 +17,15 @@
     "dompurify": "^3.2.3",
     "ramda": "^0.30.1",
     "rxjs": "^7.8.1",
-    "spyne": "^0.26.6"
+    "spyne": "^0.27.1"
   },
   "devDependencies": {
     "@esm-bundle/chai": "^4.3.4-fix.0",
     "@web/dev-server": "^0.4.6",
-    "@web/dev-server-esbuild": "^1.0.3",
-    "@web/test-runner": "^0.19.0",
+    "@web/dev-server-esbuild": "^2.0.1",
+    "@web/test-runner": "^1.0.1",
     "@web/test-runner-commands": "^0.9.0",
-    "@web/test-runner-junit-reporter": "^0.7.2",
+    "@web/test-runner-junit-reporter": "^1.0.2",
     "@web/test-runner-mocha": "^0.9.0",
     "chai": "^5.1.2",
     "copy-webpack-plugin": "^14.0.0",
@@ -41,24 +41,17 @@
     "html-loader": "^5.1.0",
     "html-webpack-plugin": "^5.6.3",
     "mini-css-extract-plugin": "^2.9.2",
-    "mocha": "^11.7.5",
     "prettier": "^3.4.2",
     "requirejs": "^2.3.7",
     "resolve-url-loader": "^5.0.0",
     "sass": "^1.83.0",
     "sass-loader": "^16.0.4",
-    "spyne-cli": "^0.6.0",
+    "spyne-cli": "^0.7.4",
     "spyne-plugin-console": "^0.5.5",
     "style-loader": "^4.0.0",
     "webpack": "^5.97.1",
     "webpack-cli": "^6.0.1",
-    "webpack-dev-server": "^5.2.0"
-  },
-  "overrides": {
-    "mocha": {
-      "serialize-javascript": "^7.0.4",
-      "diff": "^8.0.2"
-    }
+    "webpack-dev-server": "^6.1.0"
   },
   "repository": {
     "type": "git",

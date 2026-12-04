@@ -9,7 +9,7 @@ For a template that already includes pages, navigation, and UI components, see
 
 ## Requirements
 
-Node.js 18 or newer.
+Node.js 22.15 or newer.
 
 ## Getting started
 
@@ -45,7 +45,7 @@ src/
     traits/        SpyneTraits — reusable behaviour
   scss/            Styles
   static/          Data, fonts, and images
-  index.js         Application entry: config and the root view
+  index.js         Application entry: config, channels, and the root view
 ```
 
 SpyneJS separates rendering (`ViewStream`), event flow (`Channel`), and

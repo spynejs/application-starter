@@ -13,8 +13,11 @@ let mode;
 let _isProduction;
 let _buildType;
 
-// USE "/./" FOR ROOT DOMAIN OR "./" FOR RELATIVE DOMAIN PATHS"
-let _relativeRoot = './';
+// Where a production build looks for its files. '/' is the root of the domain,
+// which holds at any address the application is opened at (/about/team as well
+// as /). Use './' only for an application that is served from a folder and has
+// no routes: a relative path breaks at any address deeper than one level.
+let _relativeRoot = '/';
 let _publicPath;
 let _assetsFolder;
 let _imgPath;
@@ -33,13 +36,17 @@ export default (env = { mode: 'development' }) => {
   _isProduction = env.build === true; // e.g., called via: `webpack --env build`
   _buildType = process.env.buildType;
 
-  // For production, use a relative path if desired
   _publicPath = _isProduction ? _relativeRoot : '/';
   _assetsFolder = _isProduction ? `${_defaultAssetsDirName}/` : '';
   _imgPath = `${_publicPath}${_assetsFolder}static/imgs/`;
   // _staticDir = `${_publicPath}${_assetsFolder}static/`;
   // _fontsDir = `${_publicPath}${_assetsFolder}static/fonts/`;
-  const sassStaticDir = _isProduction ? `././../static/` : './static/';
+  // Static files as a stylesheet names them (fonts). A production build keeps
+  // its stylesheet in a file, so the address is relative to that file. A dev
+  // build puts the stylesheet into the page, where a relative address is read
+  // against the page's own: right at /about, wrong at /about/team. So a dev
+  // build names static files from the root.
+  const sassStaticDir = _isProduction ? `././../static/` : '/static/';
   _iframesPath = `${_publicPath}${_assetsFolder}static/iframes/`;
   _testMode = mode === 'none';
 

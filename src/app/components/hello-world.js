@@ -1,5 +1,4 @@
-import { ViewStream, SpyneApp, ChannelFetch } from 'spyne';
-import HelloWorldData from 'data/hello-world.json';
+import { ViewStream } from 'spyne';
 import HelloWorldTmpl from 'components/templates/hello-world.tmpl.html';
 
 export class HelloWorld extends ViewStream {
@@ -12,10 +11,6 @@ export class HelloWorld extends ViewStream {
     return [['CHANNEL_HELLO_WORLD_RESPONSE_EVENT', 'addHelloWorld']];
   }
 
-  broadcastEvents() {
-    return [];
-  }
-
   addHelloWorld(e) {
     const data = e.payload;
 
@@ -24,14 +19,6 @@ export class HelloWorld extends ViewStream {
         id: 'hello-world',
         data,
         template: HelloWorldTmpl,
-      }),
-    );
-  }
-
-  onRendered() {
-    SpyneApp.registerChannel(
-      new ChannelFetch('CHANNEL_HELLO_WORLD', {
-        url: HelloWorldData,
       }),
     );
   }
