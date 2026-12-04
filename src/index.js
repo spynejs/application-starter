@@ -1,7 +1,7 @@
 import './scss/main.scss';
 import { SpyneApp, ChannelFetch } from 'spyne';
 import HelloWorldURL from 'data/hello-world.json';
-import { AppView } from './app/app-view.js';
+import { AppContainer } from './app/app-container.js';
 
 const config = {
   // On while you develop (`npm start`), off in a build (`npm run build`).
@@ -22,4 +22,4 @@ if (process.env.NODE_ENV === 'development') {
   import('./dev-tools.js');
 }
 
-new AppView().prependToDom(document.querySelector('body'));
+new AppContainer().prependToDom(document.querySelector('body'));
