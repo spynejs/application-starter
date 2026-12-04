@@ -6,87 +6,100 @@ import HtmlWebpackPlugin from 'html-webpack-plugin';
 import CopyWebpackPlugin from 'copy-webpack-plugin';
 import ESLintPlugin from 'eslint-webpack-plugin';
 
-const _defaultAssetsDirName = 'assets';
-//const port = 8056;
-
-let mode;
-let _isProduction;
-let _buildType;
-
-// Where a production build looks for its files. '/' is the root of the domain,
-// which holds at any address the application is opened at (/about/team as well
-// as /). Use './' only for an application that is served from a folder and has
-// no routes: a relative path breaks at any address deeper than one level.
-let _relativeRoot = '/';
-let _publicPath;
-let _assetsFolder;
-let _imgPath;
-let _iframesPath;
-//let _staticDir;
-//let _fontsDir;
-let _testMode = false;
-
-// Resolve __dirname for ES modules
+// Resolve __dirname for ES modules.
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+// ── Constants ────────────────────────────────────────────────────────────────
+const ASSETS_DIR = 'assets'; // prod asset root; empty string in dev
+
+// Where the application looks for its files. '/' is the root of the domain,
+// which holds at any address the application is opened at (/about/team as well
+// as /). Use './' only for an application that is served from a folder and has
+// no routes: a relative path breaks at any address deeper than one level.
+const PUBLIC_PATH = '/';
+
+/**
+ * Webpack config factory.
+ *
+ * Invoked as:
+ *   dev    → `webpack serve`                     (env.build undefined, mode 'development')
+ *   prod   → `webpack --mode production --env build`
+ *   test   → mode 'none'
+ *
+ * All build flags live in the `ctx` object below — the single source of truth,
+ * passed explicitly to helpers (no mutable module-level globals).
+ */
 export default (env = { mode: 'development' }) => {
-  // Determine environment and build flags from CLI or environment vars
-  mode = env.mode || 'development';
-  _isProduction = env.build === true; // e.g., called via: `webpack --env build`
-  _buildType = process.env.buildType;
+  const mode = env.mode || 'development';
+  const isProduction = env.build === true;
+  const isTest = mode === 'none';
+  const buildType = process.env.buildType;
 
-  _publicPath = _isProduction ? _relativeRoot : '/';
-  _assetsFolder = _isProduction ? `${_defaultAssetsDirName}/` : '';
-  _imgPath = `${_publicPath}${_assetsFolder}static/imgs/`;
-  // _staticDir = `${_publicPath}${_assetsFolder}static/`;
-  // _fontsDir = `${_publicPath}${_assetsFolder}static/fonts/`;
-  // Static files as a stylesheet names them (fonts). A production build keeps
-  // its stylesheet in a file, so the address is relative to that file. A dev
-  // build puts the stylesheet into the page, where a relative address is read
-  // against the page's own: right at /about, wrong at /about/team. So a dev
-  // build names static files from the root.
-  const sassStaticDir = _isProduction ? `././../static/` : '/static/';
-  _iframesPath = `${_publicPath}${_assetsFolder}static/iframes/`;
-  _testMode = mode === 'none';
+  const assetsFolder = isProduction ? `${ASSETS_DIR}/` : '';
+  const imgPath = `${PUBLIC_PATH}${assetsFolder}static/imgs/`;
+  // Static files as a stylesheet names them (fonts). A production build keeps its
+  // stylesheet in a file, so the address is relative to that file: it holds at any
+  // depth, and under a sub-path. A dev build puts the stylesheet into the page, where
+  // a relative address is read against the page's own: right at /about, wrong at
+  // /about/team, which would ask for /about/static/… and get nothing. So a dev build
+  // names static files from the public path, as imgPath does.
+  const sassStaticDir = isProduction
+    ? `././../static/`
+    : `${PUBLIC_PATH}static/`;
 
-  const config = {
-    // Webpack mode: 'development' | 'production' | 'none'
+  /**
+   * Inline lint is opt-in: `--env lint` or SPYNE_LINT=1. Off by default so
+   * the dev build reports compile output only. `npm run lint` is unaffected.
+   */
+  const lint = env.lint === true || process.env.SPYNE_LINT === '1';
+
+  const ctx = { isProduction, isTest, buildType, assetsFolder, imgPath, lint };
+
+  return {
     mode,
 
-    // Entry point(s) for the application
     entry: {
       index: './src/index.js',
     },
 
-    // Output bundle settings
+    // Concise, high-signal build output — errors are easy (and cheap) to read.
+    stats: 'errors-warnings',
+    // Suppress known-noisy upstream Sass deprecation warnings (not actionable here).
+    ignoreWarnings: [/sass-loader/, /Deprecation Warning/],
+
     output: {
-      filename: `${_assetsFolder}js/[name].js`,
-      publicPath: _publicPath,
+      // Dev: stable filenames so agents/tests can reference built asset paths.
+      // Prod: contenthash for cache-busting on deploy (matches the JSON rule below).
+      filename: isProduction
+        ? `${assetsFolder}js/[name].[contenthash].js`
+        : `${assetsFolder}js/[name].js`,
+      publicPath: PUBLIC_PATH,
       clean: true,
-      crossOriginLoading: 'anonymous', // optional
+      crossOriginLoading: 'anonymous', // allow SRI / crossorigin on injected tags
     },
 
-    // Source map settings (can tweak as needed)
-    devtool: _isProduction ? 'source-map' : 'source-map',
+    // Full maps in prod for error tooling; fast, cheap maps for the dev rebuild loop.
+    devtool: isProduction ? 'source-map' : 'eval-cheap-module-source-map',
 
-    // Webpack Dev Server config
+    // Persistent cache — meaningful speedup across the many rebuilds an agent runs.
+    cache: { type: 'filesystem' },
+
     devServer: {
       static: {
-        directory: 'src', // Serve static files from ./src in dev
+        directory: path.resolve(__dirname, 'src'),
       },
       historyApiFallback: true,
       port: 'auto',
     },
 
-    // Load plugins
-    plugins: getWebpackPlugins(),
+    plugins: getWebpackPlugins(ctx),
 
-    // Basic code splitting config
     optimization: {
+      // Split everything from node_modules into a single long-lived vendor chunk.
       splitChunks: {
         cacheGroups: {
-          common: {
+          vendor: {
             test: /[\\/]node_modules[\\/]/,
             name: 'vendor',
             chunks: 'all',
@@ -95,7 +108,6 @@ export default (env = { mode: 'development' }) => {
       },
     },
 
-    // Loaders: handle .html, .css, .sass, fonts, images, etc.
     module: {
       rules: [
         {
@@ -109,26 +121,24 @@ export default (env = { mode: 'development' }) => {
         {
           test: /\.(sa|sc|c)ss$/,
           use: [
-            _isProduction !== true
-              ? 'style-loader'
-              : MiniCssExtractPlugin.loader,
+            isProduction ? MiniCssExtractPlugin.loader : 'style-loader',
             {
               loader: 'css-loader',
               options: {
                 sourceMap: true,
+                // NOTE: webpack does NOT rewrite url() in stylesheets (url:false).
+                // Reference images at runtime via IMG_PATH, or through the copied
+                // static/ paths — a raw `url(./foo.png)` will NOT be resolved.
                 url: false,
               },
             },
-
             {
               loader: 'sass-loader',
               options: {
                 sourceMap: true,
-                additionalData:
-                  '$STATIC_DIR: ' + JSON.stringify(sassStaticDir) + ';',
+                additionalData: `$STATIC_DIR: ${JSON.stringify(sassStaticDir)};`,
                 sassOptions: {
-                  fiber: false,
-                  includePaths: [`${_assetsFolder}static/fonts/`],
+                  includePaths: [`${assetsFolder}static/fonts/`],
                 },
               },
             },
@@ -138,16 +148,20 @@ export default (env = { mode: 'development' }) => {
           test: /\.(ttf|woff|woff2)$/,
           type: 'asset/resource',
           generator: {
-            filename: `${_assetsFolder}static/fonts/[name][ext][query]`,
+            filename: `${assetsFolder}static/fonts/[name][ext][query]`,
           },
         },
         {
           test: /\.(png|jpe?g|gif)$/i,
           type: 'asset',
           generator: {
-            filename: `${_assetsFolder}static/imgs/[name].[ext]`,
+            // [ext] already includes the leading dot in webpack 5 asset modules.
+            filename: `${assetsFolder}static/imgs/[name][ext]`,
           },
         },
+        // JSON files are emitted as file assets:
+        //   dev  → stable filenames
+        //   prod → hashed filenames for cache busting
         {
           test: /\.json$/,
           type: 'javascript/auto',
@@ -155,19 +169,22 @@ export default (env = { mode: 'development' }) => {
             {
               loader: 'file-loader',
               options: {
-                name: `${_assetsFolder}static/data/[name].[ext]`,
+                name: isProduction
+                  ? `${assetsFolder}static/data/[name].[hash].[ext]`
+                  : `${assetsFolder}static/data/[name].[ext]`,
               },
             },
           ],
         },
         {
           test: /\.svg$/i,
-          use: 'raw-loader',
+          type: 'asset/source', // an imported .svg is its raw markup, as a string
         },
       ],
     },
 
-    // Short-path aliases for imports
+    // Short-path aliases — these also document the app's architecture for readers.
+    // web-test-runner.config.js mirrors this list; keep the two the same.
     resolve: {
       alias: {
         plugins: path.resolve(__dirname, 'src/plugins/'),
@@ -175,26 +192,32 @@ export default (env = { mode: 'development' }) => {
         svgs: path.resolve(__dirname, 'src/static/imgs/svgs/'),
         iframes: path.resolve(__dirname, 'src/static/iframes/'),
         fonts: path.resolve(__dirname, 'src/static/fonts/'),
-        data: path.resolve(__dirname, 'src/static/data/'), // Possibly simplify
+        data: path.resolve(__dirname, 'src/static/data/'),
         css: path.resolve(__dirname, 'src/css/'),
         core: path.resolve(__dirname, 'src/core/'),
         traits: path.resolve(__dirname, 'src/app/traits/'),
         channels: path.resolve(__dirname, 'src/app/channels/'),
         components: path.resolve(__dirname, 'src/app/components/'),
+        // Resolves `@use '~node_modules/<pkg>/...'` imports in SCSS. Without it
+        // webpack looks for node_modules/node_modules/<pkg> and fails.
         node_modules: path.resolve(__dirname, 'node_modules/'),
       },
-
       extensions: ['.js', '.css'],
     },
   };
-
-  return config;
 };
 
-function getWebpackPlugins() {
+// ── Plugins ──────────────────────────────────────────────────────────────────
+function getWebpackPlugins({
+  isProduction,
+  isTest,
+  buildType,
+  assetsFolder,
+  imgPath,
+  lint,
+}) {
   const definePlugin = new webpack.DefinePlugin({
-    IMG_PATH: JSON.stringify(_imgPath),
-    IFRAMES_PATH: JSON.stringify(_iframesPath),
+    IMG_PATH: JSON.stringify(imgPath),
     NODE_ENV: JSON.stringify(process.env.NODE_ENV),
   });
 
@@ -203,48 +226,40 @@ function getWebpackPlugins() {
     minify: false,
   });
 
-  const miniCssPlugin = () =>
-    new MiniCssExtractPlugin({
-      filename: `${_assetsFolder}css/main.css`,
-    });
+  const plugins = [htmlPlugin, definePlugin];
 
-  const getCopyPatternsPlugin = () => {
-    const patterns = [
-      { from: './src/static/imgs', to: `${_assetsFolder}static/imgs` },
-      { from: './src/static/fonts', to: `${_assetsFolder}static/fonts` },
-    ];
-
-    if (_buildType === 'apache') {
-      patterns.push({
-        from: './apache-htaccess',
-        to: '.htaccess',
-        toType: 'file',
-      });
-    }
-
-    return new CopyWebpackPlugin({ patterns });
-  };
-
-  const eslintPlugin = new ESLintPlugin({
-    // ESLint 9 flat config. Without this the plugin looks for a legacy
-    // .eslintrc and fails, ignoring eslint.config.js entirely.
-    configType: 'flat',
-    extensions: ['js'],
-    fix: false,
-    emitWarning: true,
-  });
-
-  if (_isProduction) {
-    return [
-      htmlPlugin,
-      definePlugin,
-      miniCssPlugin(),
-      getCopyPatternsPlugin(),
-      eslintPlugin,
-    ];
-  } else if (_testMode === false) {
-    return [htmlPlugin, definePlugin];
-  } else {
-    return [htmlPlugin, definePlugin];
+  if (isProduction) {
+    plugins.push(
+      new MiniCssExtractPlugin({
+        filename: `${assetsFolder}css/main.[contenthash].css`,
+      }),
+      buildCopyPlugin({ assetsFolder, buildType }),
+    );
+  } else if (!isTest && lint) {
+    // Inline lint only when requested (--env lint / SPYNE_LINT=1).
+    // failOnError:false keeps it non-blocking — issues surface in the build
+    // output, they never break `npm start`.
+    // configType 'flat' is required for ESLint 9 — without it the plugin
+    // looks for a legacy .eslintrc and ignores eslint.config.js.
+    plugins.push(new ESLintPlugin({ configType: 'flat', failOnError: false }));
   }
+
+  return plugins;
+}
+
+function buildCopyPlugin({ assetsFolder, buildType }) {
+  const patterns = [
+    { from: './src/static/imgs', to: `${assetsFolder}static/imgs` },
+    { from: './src/static/fonts', to: `${assetsFolder}static/fonts` },
+  ];
+
+  if (buildType === 'apache') {
+    patterns.push({
+      from: './apache-htaccess',
+      to: '.htaccess',
+      toType: 'file',
+    });
+  }
+
+  return new CopyWebpackPlugin({ patterns });
 }

@@ -30,7 +30,7 @@ npm start
 | `npm start` | Development server with hot reload |
 | `npm run build` | Production build into `dist/` |
 | `npm run build:apache` | Production build with an Apache `.htaccess` |
-| `npm test` | Unit tests via Web Test Runner |
+| `npm test` | The Grammar check, then unit tests via Web Test Runner |
 | `npm run lint` | ESLint |
 | `npm run lint:fix` | ESLint with autofix |
 | `npm run format` | Prettier over `src/` |
@@ -45,12 +45,20 @@ src/
     traits/        SpyneTraits — reusable behaviour
   scss/            Styles
   static/          Data, fonts, and images
+  tests/           Unit tests
   index.js         Application entry: config, channels, and the root view
 ```
 
 SpyneJS separates rendering (`ViewStream`), event flow (`Channel`), and
 behaviour (`SpyneTrait`). Components are organised by those roles rather than by
 feature.
+
+## Working with an AI agent
+
+The project installs [`@spynejs/grammar`](https://www.npmjs.com/package/@spynejs/grammar),
+the SpyneJS Grammar: the reference an agent reads before it writes SpyneJS
+code. `AGENTS.md` and `CLAUDE.md` point an agent to it, and `npm test` checks
+that they name the installed version.
 
 ## Generating modules
 

@@ -8,10 +8,11 @@
     "start": "webpack serve --open",
     "build": "webpack --mode production --env build",
     "build:apache": "buildType=apache webpack --mode production --env build",
-    "test": "web-test-runner --config web-test-runner.config.js",
+    "test": "npm run test:grammar && web-test-runner --config web-test-runner.config.js",
     "lint": "eslint --config eslint.config.js",
     "lint:fix": "eslint --config eslint.config.js --fix",
-    "format": "prettier --write 'src/**/*.{js,css,scss,html}'"
+    "format": "prettier --write 'src/**/*.{js,css,scss,html}'",
+    "test:grammar": "node scripts/check-grammar.mjs"
   },
   "dependencies": {
     "dompurify": "^3.2.3",
@@ -20,11 +21,9 @@
     "spyne": "^0.27.1"
   },
   "devDependencies": {
-    "@esm-bundle/chai": "^4.3.4-fix.0",
-    "@web/dev-server": "^0.4.6",
+    "@spynejs/grammar": "^0.4.0",
     "@web/dev-server-esbuild": "^2.0.1",
     "@web/test-runner": "^1.0.1",
-    "@web/test-runner-commands": "^0.9.0",
     "@web/test-runner-junit-reporter": "^1.0.2",
     "@web/test-runner-mocha": "^0.9.0",
     "chai": "^5.1.2",
@@ -42,8 +41,6 @@
     "html-webpack-plugin": "^5.6.3",
     "mini-css-extract-plugin": "^2.9.2",
     "prettier": "^3.4.2",
-    "requirejs": "^2.3.7",
-    "resolve-url-loader": "^5.0.0",
     "sass": "^1.83.0",
     "sass-loader": "^16.0.4",
     "spyne-cli": "^0.7.4",

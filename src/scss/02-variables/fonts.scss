@@ -1,20 +1,21 @@
 $STATIC_DIR: '' !default;
 
-@mixin addFontFace($faceName, $fileName) {
-  $f2: #{$STATIC_DIR} + $fileName + '.ttf';
+// Inter is a variable font: one file holds every weight from 100 to 900, so
+// bold is `font-weight: 700` on the same family, and italic is
+// `font-style: italic`. The browser fetches the italic file only when some
+// text asks for it.
+@mixin addFontFace($faceName, $fileName, $style: normal) {
+  $f2: #{$STATIC_DIR} + $fileName + '.woff2';
   @font-face {
     font-family: $faceName;
-    src: url($f2) format('truetype');
+    font-style: $style;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url($f2) format('woff2');
   }
 }
 
-@include addFontFace('Inter', 'fonts/inter/Inter-VariableFont_opsz,wght');
-@include addFontFace('Inter-Bold', 'fonts/inter/Inter_18pt-Bold');
-@include addFontFace(
-  'Inter-Italic',
-  'fonts/inter/Inter-Italic-VariableFont_opsz,wght'
-);
+@include addFontFace('Inter', 'fonts/inter/Inter-Variable');
+@include addFontFace('Inter', 'fonts/inter/Inter-Italic-Variable', italic);
 
 $fontRg: 'Inter', system-ui, sans-serif;
-$fontBd: 'Inter-Bold', system-ui, sans-serif;
-$fontIl: 'Inter-Ital', system-ui, sans-serif;
