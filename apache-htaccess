@@ -1,4 +1,10 @@
 # Used by `npm run build:apache`, which copies this file into dist/ as .htaccess.
+# See HOSTING.md for the rule this follows.
+
+# A page's address has no closing slash (/about), and its own file is
+# about/index.html. Apache would redirect /about to /about/; this stops it.
+DirectorySlash Off
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
@@ -6,7 +12,13 @@
     RewriteCond %{HTTP:X-Forwarded-Proto} ^http$
     RewriteRule .* https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 
-    # Single-page application: a request that is not a file or a folder
+    # A page's own file, where the static build (npm run build:static) wrote
+    # one: /about is answered with about/index.html.
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteCond %{REQUEST_FILENAME}/index.html -f
+    RewriteRule ^(.+?)/?$ $1/index.html [L]
+
+    # Every other application route: a request that is not a file or a folder
     # returns index.html, so the application can read the address itself.
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d

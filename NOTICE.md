@@ -29,7 +29,7 @@ included as a **placeholder** so the template renders with an image.
 If you keep it, keep this credit, and credit it wherever your own project
 lists its sources: "Robot by Kalinin Ilya from Noun Project (CC BY 3.0)". If
 you replace it, put your own image in `src/static/imgs/`, name it in
-`src/static/data/hello-world.json`, and remove this section.
+`src/static/data/app.model.json`, and remove this section.
 
 ## If you keep the fonts
 

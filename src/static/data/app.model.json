@@ -1,0 +1,10 @@
+{
+  "msg" : "Hello World",
+  "img" : "imgs/noun-robot.png",
+  "desc" : "This is a SpyneJS application.",
+  "site" : {
+    "url" : "",
+    "image" : "/assets/static/imgs/og-placeholder.png",
+    "routes" : ["/"]
+  }
+}

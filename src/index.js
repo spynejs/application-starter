@@ -1,6 +1,6 @@
 import './scss/main.scss';
 import { SpyneApp, ChannelFetch } from 'spyne';
-import HelloWorldURL from 'data/hello-world.json';
+import AppModelURL from 'data/app.model.json';
 import { AppContainer } from './app/app-container.js';
 
 const config = {
@@ -15,7 +15,7 @@ SpyneApp.init(config);
 
 // Channels are registered here, once, when the application starts.
 SpyneApp.registerChannel(
-  new ChannelFetch('CHANNEL_HELLO_WORLD', { url: HelloWorldURL }),
+  new ChannelFetch('CHANNEL_HELLO_WORLD', { url: AppModelURL }),
 );
 
 if (process.env.NODE_ENV === 'development') {

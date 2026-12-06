@@ -8,3 +8,4 @@ app/*
 dist/*
 src/tests/results/*
 !dist/.gitkeep
+static-report.json

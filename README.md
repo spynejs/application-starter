@@ -30,6 +30,8 @@ npm start
 | `npm start` | Development server with hot reload |
 | `npm run build` | Production build into `dist/` |
 | `npm run build:apache` | Production build with an Apache `.htaccess` |
+| `npm run build:static` | The build to deploy: the production build, and one HTML file for each page |
+| `npm run build:static:full` | Optional: draws in a browser the pages the static build reports as incomplete |
 | `npm test` | The Grammar check, then unit tests via Web Test Runner |
 | `npm run lint` | ESLint |
 | `npm run lint:fix` | ESLint with autofix |
@@ -71,9 +73,16 @@ npx spyne-cli
 
 ## Deployment
 
-The build output in `dist/` is a static single-page application. All application
-routes must resolve to `index.html`, and requests for static assets must be
-served directly. See [HOSTING.md](HOSTING.md) for the routing a host needs.
+`npm run build:static` writes the site to deploy into `dist/`: the single-page
+application, and beside it one HTML file for each page with that page's own
+address and text, so that search engines, link previews and agents that do not
+run JavaScript can read it. Set the site's address first, as `site.url` in
+`src/static/data/app.model.json`, and list each route's address in
+`site.routes` as you add it.
+
+A host must serve a page's own file where there is one, `index.html` for every
+other application route, and static assets directly. See
+[HOSTING.md](HOSTING.md) for the rule and for platform configuration.
 
 ## License
 
