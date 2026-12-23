@@ -1,4 +1,4 @@
-import './scss/main.scss';
+import './scss/app.scss';
 import { SpyneApp, ChannelFetch } from 'spyne';
 import AppModelURL from 'data/app.model.json';
 import { AppContainer } from './app/app-container.js';
