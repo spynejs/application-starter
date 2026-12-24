@@ -10,11 +10,12 @@
     "build:apache": "buildType=apache webpack --mode production --env build",
     "build:static": "npm run build && node scripts/build-static.mjs",
     "build:static:full": "npm run build:static && node scripts/build-static-full.mjs",
-    "test": "npm run test:grammar && web-test-runner --config web-test-runner.config.js",
+    "test": "npm run test:grammar && npm run test:conformance && web-test-runner --config web-test-runner.config.js",
     "lint": "eslint --config eslint.config.js",
     "lint:fix": "eslint --config eslint.config.js --fix",
     "format": "prettier --write 'src/**/*.{js,css,scss,html}'",
-    "test:grammar": "node scripts/check-grammar.mjs"
+    "test:grammar": "node scripts/check-grammar.mjs",
+    "test:conformance": "spynejs-grammar check"
   },
   "dependencies": {
     "dompurify": "^3.2.3",
@@ -23,7 +24,7 @@
     "spyne": "^0.27.1"
   },
   "devDependencies": {
-    "@spynejs/grammar": "^0.4.0",
+    "@spynejs/grammar": "^0.5.0",
     "@web/dev-server-esbuild": "^2.0.1",
     "@web/test-runner": "^1.0.1",
     "@web/test-runner-junit-reporter": "^1.0.2",
